@@ -326,7 +326,12 @@ async function refreshData(){
     const [logsRes, usersRes] = await Promise.all([apiGet('logs'), apiGet('users')]);
     if(logsRes && logsRes.ok) state.logs = logsRes.logs;
     if(usersRes && usersRes.ok) state.users = usersRes.users;
-    renderApp();
+    // Don't redraw a screen the user is actively typing into — that was
+    // wiping out the Field Visit / Settings forms every time the app polled.
+    const formTabs = ['visit', 'settings'];
+    if(!formTabs.includes(state.tab)){
+      renderApp();
+    }
   }catch(e){ /* silent — will retry on next poll */ }
 }
 
